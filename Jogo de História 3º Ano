@@ -1,0 +1,118 @@
+index.html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Aventura no Tempo – ULTRA (Som corrigido)</title>
+<style>
+body{font-family:Arial;margin:0;background:linear-gradient(#4facfe,#00f2fe);color:#fff;text-align:center}
+#top{padding:10px;display:flex;justify-content:space-around;background:rgba(0,0,0,.3)}
+#game{max-width:900px;margin:20px auto;background:rgba(0,0,0,.5);border-radius:16px;padding:16px}
+#map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0}
+.tile{height:70px;border-radius:12px;background:#ffffff22;display:flex;align-items:center;justify-content:center}
+#char{font-size:44px}
+button{padding:10px 16px;margin:6px;border-radius:10px;border:none;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="game">
+<h1>🎮 Escolha seu personagem</h1>
+<button onclick="start('🧑‍🌾')">🧑‍🌾</button>
+<button onclick="start('🧑‍🎓')">🧑‍🎓</button>
+<button onclick="start('🧑‍🚀')">🧑‍🚀</button>
+</div>
+
+<audio id="bg" src="https://assets.mixkit.co/music/preview/mixkit-game-level-music-689.mp3" loop></audio>
+<audio id="ok" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+<audio id="no" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-buzz-950.mp3"></audio>
+
+<script>
+let fase=0,pontos=0,vidas=3,personagem='🧑‍🌾';
+
+const fases=[
+// ORIGINAIS (mantidas)
+{q:"Como as pessoas conseguiam alimento no começo?",op:["Comprando em mercado","Caçando, pescando e coletando","Pedindo comida"],c:1},
+{q:"Quem mudava de lugar em busca de alimento era chamado de:",op:["Sedentário","Nômade","Morador"],c:1},
+{q:"O que fez as pessoas começarem a morar em um lugar fixo?",op:["Uso de dinheiro","Agricultura e pecuária","Construção de ruas"],c:1},
+{q:"Quando as pessoas passaram a viver juntas, surgiram:",op:["Aldeias","Fábricas","Shopping"],c:0},
+{q:"As primeiras ferramentas eram feitas de:",op:["Plástico","Pedra, ossos e madeira","Vidro"],c:1},
+{q:"Antes do dinheiro, as pessoas trocavam produtos por:",op:["Pix","Escambo","Cartão"],c:1},
+{q:"Qual é um exemplo de agricultura?",op:["Criar vacas","Plantar milho","Construir casas"],c:1},
+{q:"O que é pecuária?",op:["Plantar alimentos","Criar animais","Vender produtos"],c:1},
+{q:"O que pode acontecer com as ruas com o tempo?",op:["Nada muda","Podem ser asfaltadas e alargadas","Desaparecem"],c:1},
+{q:"O que significa CEP?",op:["Código de Endereçamento Postal","Nome da cidade","Número da casa"],c:0},
+
+// NOVAS (mantidas como você pediu)
+{q:"Quem vive em um lugar fixo é chamado de:",op:["Nômade","Sedentário","Viajante"],c:1},
+{q:"Qual atividade envolve retirar produtos da natureza?",op:["Comércio","Extrativismo","Indústria"],c:1},
+{q:"Qual destes é um produto agrícola?",op:["Celular","Milho","Carro"],c:1},
+{q:"A pecuária está ligada a:",op:["Plantar","Criar animais","Construir casas"],c:1},
+{q:"Para dar nome a uma rua é necessário:",op:["Pedido qualquer","Projeto de lei","Escolha de moradores"],c:1},
+
+// BÔNUS
+{q:"BÔNUS: O que veio primeiro na história?",op:["Cidades","Aldeias","Shopping"],c:1,bonus:true}
+];
+
+function start(p){
+personagem=p;
+// IMPORTANTE: som só funciona após clique do usuário
+let bg = document.getElementById('bg');
+bg.volume = 0.3;
+bg.play().catch(()=>{});
+render();
+carregar();
+}
+
+function render(){
+document.getElementById('game').innerHTML=`
+<div id="top">
+<span>❤️ ${vidas}</span>
+<span>⭐ ${pontos}</span>
+<span>Fase ${fase+1}/${fases.length}</span>
+</div>
+<div id="char">${personagem}</div>
+<h3 id="pergunta"></h3>
+<div id="opcoes"></div>
+<p id="feedback"></p>`;
+}
+
+function carregar(){
+if(vidas<=0){fim('💀 Game Over');return}
+if(fase>=fases.length){fim('🏆 Vitória!');return}
+
+render();
+
+document.getElementById('pergunta').innerText=fases[fase].q;
+
+let opDiv=document.getElementById('opcoes');
+fases[fase].op.forEach((t,i)=>{
+let b=document.createElement('button');
+b.innerText=t;
+b.onclick=()=>verificar(i);
+opDiv.appendChild(b);
+});
+}
+
+function verificar(r){
+let f=fases[fase];
+if(r===f.c){
+pontos+=10;
+let ok=document.getElementById('ok');
+ok.currentTime=0;
+ok.play();
+fase++;
+}else{
+vidas--;
+let no=document.getElementById('no');
+no.currentTime=0;
+no.play();
+}
+setTimeout(carregar,800);
+}
+
+function fim(msg){
+document.getElementById('game').innerHTML=`<h1>${msg}</h1><p>Pontos: ${pontos}</p><button onclick='location.reload()'>Jogar novamente</button>`;
+}
+</script>
+</body>
+</html>
